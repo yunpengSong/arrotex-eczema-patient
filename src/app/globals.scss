@@ -75,8 +75,10 @@ sup{
 // Contact links for Text bloks (icon + value). Markup added in Storyblok:
 // <a class="contact-tel" href="tel:1300300182">1300 300 182</a>
 // <a class="contact-email" href="mailto:help@eczema.org.au">help@eczema.org.au</a>
+// <a class="contact-web" href="https://www.eczema.org.au">www.eczema.org.au</a>
 .contact-tel,
-.contact-email {
+.contact-email,
+.contact-web {
   display: inline-flex;
   align-items: center;
   gap: 16px;
@@ -111,6 +113,12 @@ sup{
   width: 33px;
   height: 22px;
   background-image: url("/assets/images/email-icon.svg");
+}
+.contact-web::before {
+  // web-icon.svg is 39x39
+  width: 39px;
+  height: 39px;
+  background-image: url("/assets/images/web-icon.svg");
 }
 .references {
   color: #000;
