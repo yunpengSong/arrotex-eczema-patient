@@ -1015,6 +1015,22 @@ sup{
   }
 }
 
+// Larger popup on 1920px desktop screens
+@media (min-width: 1920px){
+  .hcp-popup{
+    max-width: 760px;
+  }
+  .hcp-popup-title{
+    font-size: 30px;
+  }
+  .hcp-popup-text{
+    font-size: 25px;
+  }
+  .hcp-popup-btn{
+    font-size: 25px;
+  }
+}
+
 // "Body areas" infographic (built from a text blok with raw HTML): two
 // cards with a brown title bar, a figure image (exported from Figma,
 // callout boxes and connector lines included) and a brown note bar below.
