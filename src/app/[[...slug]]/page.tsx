@@ -7,7 +7,7 @@ export const instant = false;
 
 // Global config stories are consumed by the layout (header, popup) and have
 // no page output of their own.
-const GLOBAL_STORY_COMPONENTS = new Set(["header", "popup"]);
+const GLOBAL_STORY_COMPONENTS = new Set(["header", "popup", "footer"]);
 
 export default async function Page({
   params,

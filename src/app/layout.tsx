@@ -7,8 +7,13 @@ import BootstrapClient from "@/components/BootstrapClient";
 import { AuthProvider } from "@/context/AuthContext";
 import HcpPopup from "@/components/layout/HcpPopup";
 import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
 import { getStoryblokApi, contentVersion } from "@/lib/storyblok";
-import { renderRichText } from "@storyblok/react/rsc";
+import {
+  renderRichText,
+  type SbBlokData,
+  type StoryblokRichTextInput,
+} from "@storyblok/react/rsc";
 import "./globals.scss";
 
 // The root layout fetches Storyblok config (header, popup) at request time,
@@ -73,15 +78,44 @@ async function getHeaderBlok() {
   }
 }
 
+// Fetch the global "footer" story (disclaimer rich text, links, bottom text).
+// The Footer component falls back to hardcoded defaults when it is missing.
+async function getFooterProps() {
+  try {
+    await connection();
+    const { data } = await getStoryblokApi().get("cdn/stories/footer", {
+      version: contentVersion,
+    });
+    const c = data?.story?.content ?? null;
+    if (!c) return null;
+    // Fields accept plain strings or Storyblok rich text objects
+    const renderRt = (v: unknown): string | undefined => {
+      if (typeof v === "string") return v;
+      if (v && typeof v === "object" && "content" in (v as object)) {
+        return renderRichText(v as StoryblokRichTextInput) || undefined;
+      }
+      return undefined;
+    };
+    return {
+      blok: c as SbBlokData,
+      disclaimerHtml: renderRt(c.disclaimer),
+      bottomTextHtml: renderRt(c.bottomText),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Cookiebot consent banner (Cookiebot dashboard -> "Your script" -> cbid).
   // The banner only loads when the ID is configured, so the site keeps
   // working before/without the CMP.
   const cookiebotCbid = process.env.NEXT_PUBLIC_COOKIEBOT_CBID;
 
-  const [hcpPopup, headerBlok] = await Promise.all([
+  const [hcpPopup, headerBlok, footerProps] = await Promise.all([
     getHcpPopupProps(),
     getHeaderBlok(),
+    getFooterProps(),
   ]);
   return (
     <StoryblokProvider>
@@ -108,6 +142,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             {headerBlok && <Header blok={headerBlok} />}
             {hcpPopup && <HcpPopup {...hcpPopup} />}
             {children}
+            <Footer
+              blok={footerProps?.blok ?? null}
+              disclaimerHtml={footerProps?.disclaimerHtml}
+              bottomTextHtml={footerProps?.bottomTextHtml}
+            />
           </body>
         </html>
       </AuthProvider>

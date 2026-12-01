@@ -306,6 +306,11 @@ sup{
     font-style: normal;
     font-weight: 400;
     line-height: normal;
+
+    // Rich text fields render paragraphs; keep them tight
+    p{
+      margin-bottom: 0;
+    }
   }
   .footer-link{
     a{
