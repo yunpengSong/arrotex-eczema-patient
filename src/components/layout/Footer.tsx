@@ -36,6 +36,17 @@ type FooterBlok = SbBlokData & {
 // Magic URL that renders the link as the Cookiebot preferences trigger
 const COOKIE_PREFERENCES_URL = "cookie-preferences";
 
+// Also treat a "#" link labelled "Cookie preferences" as the trigger, so the
+// link works even when the URL field is left as "#"
+const isCookiePreferencesLink = (link: FooterLink): boolean => {
+  const url = resolveLinkUrl(link.url);
+  if (url === COOKIE_PREFERENCES_URL) return true;
+  return (
+    url === "#" &&
+    /cookie\s*preferences/i.test(link.label?.trim() || "")
+  );
+};
+
 // Content shown until the "footer" story (or individual fields) exists in
 // Storyblok. Mirrors the previously hardcoded footer.
 const DEFAULT_DISCLAIMER = (
@@ -100,7 +111,7 @@ export default function Footer({
             <div className="footer-link pt-3">
               {links.map((link, i) => {
                 const url = resolveLinkUrl(link.url);
-                if (url === COOKIE_PREFERENCES_URL) {
+                if (isCookiePreferencesLink(link)) {
                   return (
                     <a key={i} href="#" onClick={openCookiePreferences}>
                       {link.label || "Cookie preferences"}
