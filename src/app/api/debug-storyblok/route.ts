@@ -1,22 +1,43 @@
-// Temporary diagnostic endpoint: report what the server runtime sees for the
-// Storyblok token and probe the CDN API directly. Remove after debugging.
+// Temporary diagnostic endpoint: replicate the app's exact SDK call and
+// capture the actual request URL/response. Remove after debugging.
 import { NextResponse } from "next/server";
+import { getStoryblokApi } from "@/lib/storyblok";
 
 export async function GET() {
-  const raw = process.env.NEXT_PUBLIC_STORYBLOK_DELIVERY_API_TOKEN ?? "";
-  const token = raw.trim();
-  const probe = await fetch(
-    `https://api.storyblok.com/v2/cdn/stories/home?token=${encodeURIComponent(token)}&version=published`,
-    { cache: "no-store" },
-  ).then(async (r) => ({ status: r.status, body: (await r.text()).slice(0, 200) }))
-    .catch((e) => ({ error: String(e) }));
+  const captured: { url: string; status?: number; body?: string }[] = [];
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (input: any, init?: any) => {
+    const url = typeof input === "string" ? input : input?.url;
+    const res = await origFetch(input, init);
+    if (url?.includes("storyblok")) {
+      captured.push({
+        url: String(url).slice(0, 300),
+        status: res.status,
+        body: (res.clone ? await res.clone().text() : "").slice(0, 120),
+      });
+    }
+    return res;
+  };
+
+  let sdkError: unknown = null;
+  let storyId: number | null = null;
+  try {
+    const r = await getStoryblokApi().get("cdn/stories/home", {
+      version: "published",
+    });
+    storyId = r.data?.story?.id ?? null;
+  } catch (e) {
+    sdkError = e instanceof Error ? e.message : e;
+  } finally {
+    globalThis.fetch = origFetch;
+  }
 
   return NextResponse.json({
-    rawLength: raw.length,
-    trimmedLength: token.length,
-    first3: token.slice(0, 3),
-    last3: token.slice(-3),
-    charCodesTail: [...raw.slice(-4)].map((c) => c.charCodeAt(0)),
-    probe,
+    storyId,
+    sdkError:
+      sdkError instanceof Object
+        ? JSON.stringify(sdkError, null, 1).slice(0, 400)
+        : sdkError,
+    requests: captured,
   });
 }
