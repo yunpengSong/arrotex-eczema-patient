@@ -2,8 +2,6 @@
 // Storyblok token and probe the CDN API directly. Remove after debugging.
 import { NextResponse } from "next/server";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
   const raw = process.env.NEXT_PUBLIC_STORYBLOK_DELIVERY_API_TOKEN ?? "";
   const token = raw.trim();
