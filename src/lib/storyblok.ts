@@ -36,7 +36,8 @@ export const contentVersion: "draft" | "published" =
   (process.env.NODE_ENV === "development" ? "draft" : "published");
 
 export const getStoryblokApi = storyblokInit({
-  accessToken: process.env.NEXT_PUBLIC_STORYBLOK_DELIVERY_API_TOKEN,
+  // trim(): guard against stray whitespace/newlines pasted into env vars
+  accessToken: process.env.NEXT_PUBLIC_STORYBLOK_DELIVERY_API_TOKEN?.trim(),
   use: [apiPlugin],
   components: {
     page: Page,
