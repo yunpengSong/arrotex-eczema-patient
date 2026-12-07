@@ -21,6 +21,17 @@ export default async function Page({
 
   let story = null;
   let errorMessage = "";
+  // TEMP DEBUG: capture actual storyblok request made during page render
+  const captured: string[] = [];
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (input: any, init?: any) => {
+    const url = typeof input === "string" ? input : input?.url;
+    const res = await origFetch(input, init);
+    if (String(url).includes("storyblok.com")) {
+      captured.push(`${res.status} ${String(url).slice(0, 250)}`);
+    }
+    return res;
+  };
   try {
     const storyblokApi = getStoryblokApi();
     const { data } = await storyblokApi.get(`cdn/stories/${fullSlug}`, {
@@ -28,6 +39,20 @@ export default async function Page({
     });
     story = data.story;
   } catch (error) {
+    globalThis.fetch = origFetch;
+    console.error(
+      `Storyblok error for slug "${fullSlug}":`,
+      error instanceof Error ? error.message : error,
+      "captured:", captured,
+    );
+    errorMessage =
+      JSON.stringify({ captured }, null, 1) + "\n" +
+      (error instanceof Error
+        ? error.message
+        : JSON.stringify(error, (k, v) => (v instanceof Error ? String(v) : v)));
+  } finally {
+    globalThis.fetch = origFetch;
+  }
     console.error(
       `Storyblok error for slug "${fullSlug}":`,
       error instanceof Error ? error.message : error,
