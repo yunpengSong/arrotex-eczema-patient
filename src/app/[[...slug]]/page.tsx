@@ -53,15 +53,6 @@ export default async function Page({
   } finally {
     globalThis.fetch = origFetch;
   }
-    console.error(
-      `Storyblok error for slug "${fullSlug}":`,
-      error instanceof Error ? error.message : error,
-    );
-    errorMessage =
-      error instanceof Error
-        ? error.message
-        : JSON.stringify(error, (k, v) => (v instanceof Error ? String(v) : v));
-  }
 
   if (!story) {
     return (
