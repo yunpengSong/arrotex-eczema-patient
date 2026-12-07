@@ -32,7 +32,10 @@ export default async function Page({
       `Storyblok error for slug "${fullSlug}":`,
       error instanceof Error ? error.message : error,
     );
-    errorMessage = error instanceof Error ? error.message : String(error);
+    errorMessage =
+      error instanceof Error
+        ? error.message
+        : JSON.stringify(error, (k, v) => (v instanceof Error ? String(v) : v));
   }
 
   if (!story) {
